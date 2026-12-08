@@ -219,8 +219,8 @@ function publishHostState() {
   st.hostStateSeq = st.msgSeq;
   state = st;
   publish(topic(state.roomCode, 'host'), { type: 'state', state: st, senderId: peerId }, true);
-  // retained host state also lets a late joiner see the latest state
-  // instantly, but guests only accept a fresh seq after hello.
+  // host does not render via its own broadcast (it ignores it by role)
+  render();
   return st;
 }
 
@@ -547,10 +547,12 @@ function render() {
     statusEl.textContent = 'Waiting for opponent… Share the room code or invite link.';
   } else if (state.status === 'host-left') {
     statusEl.textContent = 'Host left the game.';
+  } else if (!opponent) {
+    statusEl.textContent = 'Waiting for opponent… Share the room code or invite link.';
+  } else if (!opponent.connected) {
+    statusEl.textContent = 'Opponent disconnected. Waiting for them to reconnect…';
   } else if (isMyTurn()) {
     statusEl.textContent = 'Your turn — drop a disc.';
-  } else if (opponent && !opponent.connected) {
-    statusEl.textContent = 'Opponent disconnected. Waiting for them to reconnect…';
   } else {
     statusEl.textContent = `Waiting for ${playerName(state.currentPlayer)}…`;
   }
