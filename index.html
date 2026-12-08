@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect 4 — Online PvP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ccircle cx='11' cy='11' r='5' fill='%23e5484d'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%23f2c94c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Connect 4</h1>
+  <p>Online player vs. player. First to four in a row wins.</p>
+</header>
+<main>
+  <section id="lobby" class="card" aria-label="Join a game">
+    <label for="name-input">Display name</label>
+    <input id="name-input" type="text" maxlength="20" autocomplete="off" placeholder="Your name" value="">
+    <button id="create-btn" class="primary" type="button">Create room</button>
+    <div class="divider"><span>or join a room</span></div>
+    <label for="code-input">Room code</label>
+    <input id="code-input" type="text" maxlength="6" autocomplete="off" placeholder="e.g. K7Q2XA" class="code-input">
+    <button id="join-btn" type="button">Join room</button>
+    <p id="lobby-error" class="error" role="alert" hidden></p>
+    <p id="localhost-notice" class="notice" hidden>Local test copy — open the public page for other players.</p>
+    <p class="share-address">Shareable address: <a id="share-address-link" href="#" target="_blank" rel="noopener">loading…</a></p>
+    <p class="hint">No accounts. Create a room, share its code or link, and the second player joins with the same code. Keys 1–7 drop a disc. This page talks over an anonymous public MQTT relay — no game server is needed and no account of any kind is required.</p>
+  </section>
+  <section id="game" hidden aria-label="Game">
+    <div class="game-top">
+      <div class="room-chip">Room <strong id="room-code">------</strong></div>
+      <button id="copy-btn" type="button">Copy invite link</button>
+      <button id="leave-btn" type="button">Leave</button>
+      <span id="conn-status" class="conn">Connecting…</span>
+    </div>
+    <p class="share-address">Share this invite link: <a id="share-link" href="#" target="_blank" rel="noopener">loading…</a></p>
+    <div id="players" class="players"></div>
+    <p id="status" class="status" role="status"></p>
+    <div id="preview-row" class="preview-row" aria-hidden="true"></div>
+    <div id="board" class="board" role="grid" aria-label="Connect 4 board"></div>
+    <div class="game-actions">
+      <button id="rematch-btn" class="primary" type="button" hidden>Rematch</button>
+      <p id="rematch-note" class="hint" hidden></p>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="alert" hidden></div>
+<script src="./mqtt.min.js"></script>
+<script src="./game.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
