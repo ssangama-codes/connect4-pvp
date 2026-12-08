@@ -102,15 +102,15 @@ function subscribeToRoom() {
   if (!client) return;
   const room = client._room;
   if (!room) return;
-  client.subscribe(topic(room, 'presence', '+'), { qos: 1 }, (err) => { if (window.__dbg) console.log('[c4] sub presence', room, err && err.message); });
-  client.subscribe(topic(room, 'direct', peerId), { qos: 1 }, (err) => { if (window.__dbg) console.log('[c4] sub direct', peerId, err && err.message); });
+  client.subscribe(topic(room, 'presence', '+'), { qos: 1 }, () => {});
+  client.subscribe(topic(room, 'direct', peerId), { qos: 1 }, () => {});
   if (role === 'host') {
-    client.subscribe(topic(room, 'control'), { qos: 1 }, (err) => { if (window.__dbg) console.log('[c4] sub control', err && err.message); });
+    client.subscribe(topic(room, 'control'), { qos: 1 }, () => {});
   } else if (role === 'guest') {
-    client.subscribe(topic(room, 'host'), { qos: 1 }, (err) => { if (window.__dbg) console.log('[c4] sub host', err && err.message); });
+    client.subscribe(topic(room, 'host'), { qos: 1 }, () => {});
   } else {
-    client.subscribe(topic(room, 'control'), { qos: 1 }, (err) => { if (window.__dbg) console.log('[c4] sub control2', err && err.message); });
-    client.subscribe(topic(room, 'host'), { qos: 1 }, (err) => { if (window.__dbg) console.log('[c4] sub host2', err && err.message); });
+    client.subscribe(topic(room, 'control'), { qos: 1 }, () => {});
+    client.subscribe(topic(room, 'host'), { qos: 1 }, () => {});
   }
 }
 
@@ -128,7 +128,6 @@ function publishRaw(topicStr, raw, retain) {
 
 function publishPresence() {
   if (!state) return;
-  if (window.__dbg) console.log('[c4] publishPresence', state.roomCode, mySeat, peerId);
   publish(topic(state.roomCode, 'presence', peerId), {
     senderId: peerId, seat: mySeat, name: myName, connected: true, status: 'online', at: now(),
   }, true);
@@ -143,7 +142,6 @@ function connectBroker(room) {
     next._room = room;
     let done = false;
     next.on('connect', () => {
-      if (window.__dbg) console.log('[c4] connected broker', url, 'room', room);
       if (done) return;
       done = true;
       if (client && client !== next) { try { client.end(true); } catch {} }
@@ -382,11 +380,9 @@ function onMqttMessage(t, payloadBuf, packet) {
   try {
     onMqttMessageInner(t, payloadBuf, packet);
   } catch (err) {
-    if (window.__dbg) console.log('[c4] handler error', err && err.message);
   }
 }
 function onMqttMessageInner(t, payloadBuf, packet) {
-  if (window.__dbg) console.log('[c4] msg', t, payloadBuf.toString().slice(0, 120));
   let msg;
   try { msg = JSON.parse(payloadBuf.toString('utf8')); } catch { return; }
   lastHostMsgAt = now();
